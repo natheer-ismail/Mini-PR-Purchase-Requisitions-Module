@@ -12,11 +12,15 @@ import {
   UpdatePurchaseRequestRequest,
 } from '../models/purchase-request.models';
 
+/**
+ * خدمة الاتصال بجميع نقاط نهاية طلبات الشراء ودورة الاعتماد في الـ Backend.
+ */
 @Injectable({ providedIn: 'root' })
 export class PurchaseRequestService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiBaseUrl}/purchase-requests`;
 
+  /** جلب قائمة طلبات الشراء مع البحث والتصفية والترقيم من جهة الخادم. */
   getAll(query?: PurchaseRequestQueryParams): Observable<PagedResponse<PurchaseRequestListItem>> {
     let params = new HttpParams();
 
@@ -55,14 +59,17 @@ export class PurchaseRequestService {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 
+  /** إرسال طلب مسودة للاعتماد (Draft -> Submitted). */
   submit(id: number): Observable<PurchaseRequestDetails> {
     return this.http.post<PurchaseRequestDetails>(`${this.baseUrl}/${id}/submit`, {});
   }
 
+  /** اعتماد طلب مُرسل (Submitted -> Approved). */
   approve(id: number): Observable<PurchaseRequestDetails> {
     return this.http.post<PurchaseRequestDetails>(`${this.baseUrl}/${id}/approve`, {});
   }
 
+  /** رفض طلب مُرسل مع إرسال سبب الرفض الإلزامي. */
   reject(id: number, payload: RejectPurchaseRequestRequest): Observable<PurchaseRequestDetails> {
     return this.http.post<PurchaseRequestDetails>(`${this.baseUrl}/${id}/reject`, payload);
   }

@@ -4,8 +4,8 @@ using MiniPR.Application.Interfaces.Services;
 namespace MiniPR.Infrastructure.Persistence.Services;
 
 /// <summary>
-/// Generates concurrency-safe purchase request numbers (PR-YYYY-NNNN) backed by a PostgreSQL sequence.
-/// Note: PostgreSQL sequences may leave gaps if a transaction rolls back; this is expected behavior.
+/// يولّد أرقام طلبات شراء فريدة وآمنة للتزامن (PR-YYYY-NNNN) اعتماداً على Sequence في PostgreSQL.
+/// ملاحظة: قد تظهر فجوات رقمية عند تراجع إحدى المعاملات وهو سلوك طبيعي للـ Sequences في PostgreSQL.
 /// </summary>
 public sealed class PostgresRequestNumberGenerator : IRequestNumberGenerator
 {

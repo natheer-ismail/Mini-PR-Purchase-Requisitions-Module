@@ -5,6 +5,9 @@ using MiniPR.Application.Interfaces.Services;
 
 namespace MiniPR.Application.Services;
 
+/// <summary>
+/// خدمة توفير القوائم المرجعية للأقسام والأصناف مع البحث غير الحساس لحالة الأحرف في قاعدة البيانات.
+/// </summary>
 public sealed class LookupService : ILookupService
 {
     private readonly IApplicationDbContext _dbContext;

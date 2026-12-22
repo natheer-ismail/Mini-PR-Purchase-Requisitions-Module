@@ -52,6 +52,10 @@ function normalizeHttpError(error: HttpErrorResponse): ApiErrorState {
   };
 }
 
+/**
+ * معترض HTTP عام يوحّد رسائل أخطاء الـ API (ProblemDetails و ValidationProblemDetails)
+ * ويخفي تفاصيل أخطاء الخادم الداخلية (5xx) قبل عرضها للمستخدم.
+ */
 export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const apiErrorService = inject(ApiErrorService);
 

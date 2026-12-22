@@ -11,6 +11,9 @@ using MiniPR.Domain.Enums;
 
 namespace MiniPR.Application.Services;
 
+/// <summary>
+/// الخدمة الرئيسية لإدارة طلبات الشراء، احتساب الإجماليات خادمياً، وضبط انتقالات دورة الاعتماد.
+/// </summary>
 public sealed class PurchaseRequestService : IPurchaseRequestService
 {
     private readonly IApplicationDbContext _dbContext;
@@ -33,6 +36,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         _rejectValidator = rejectValidator;
     }
 
+    /// <summary>
+    /// إنشاء طلب شراء جديد داخل معاملة واحدة (Transaction) لضمان عدم حفظ بيانات جزئية عند الفشل.
+    /// </summary>
     public async Task<PurchaseRequestDetailsDto> CreateAsync(
         CreatePurchaseRequestDto request,
         CancellationToken cancellationToken = default)
@@ -78,6 +84,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         }
     }
 
+    /// <summary>
+    /// تحديث طلب في حالة مسودة واستبدال أسطره وإعادة احتساب الإجماليات داخل معاملة واحدة.
+    /// </summary>
     public async Task<PurchaseRequestDetailsDto> UpdateAsync(
         int id,
         UpdatePurchaseRequestDto request,
@@ -133,6 +142,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         } 
     }
 
+    /// <summary>
+    /// حذف طلب مسودة فقط؛ تُحذف أسطره تلقائياً عبر علاقة ON DELETE CASCADE في قاعدة البيانات.
+    /// </summary>
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var existing = await _dbContext.PurchaseRequests
@@ -153,6 +165,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// جلب تفاصيل الطلب مع ترتيب الأسطر تصاعدياً حسب المعرّف للحفاظ على ترتيب الإدخال.
+    /// </summary>
     public async Task<PurchaseRequestDetailsDto> GetByIdAsync(
         int id,
         CancellationToken cancellationToken = default)
@@ -196,6 +211,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         return dto;
     }
 
+    /// <summary>
+    /// تنفيذ البحث والتصفية والترقيم مباشرة في PostgreSQL مع التحقق من صحة رقم وحجم الصفحة.
+    /// </summary>
     public async Task<PagedResponse<PurchaseRequestListItemDto>> GetAllAsync(
         PurchaseRequestQueryDto? query = null,
         CancellationToken cancellationToken = default)
@@ -258,6 +276,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         };
     }
 
+    /// <summary>
+    /// إرسال الطلب للاعتماد باستخدام تحديث شرطي ذري يمنع نجاح محاولتين متزامنتين على نفس الطلب.
+    /// </summary>
     public async Task<PurchaseRequestDetailsDto> SubmitAsync(
         int id,
         CancellationToken cancellationToken = default)
@@ -281,6 +302,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         return await GetByIdAsync(id, cancellationToken);
     }
 
+    /// <summary>
+    /// اعتماد طلب مُرسل فقط عبر تحديث شرطي آمن للتزامن (Submitted -> Approved).
+    /// </summary>
     public async Task<PurchaseRequestDetailsDto> ApproveAsync(
         int id,
         CancellationToken cancellationToken = default)
@@ -303,6 +327,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         return await GetByIdAsync(id, cancellationToken);
     }
 
+    /// <summary>
+    /// رفض طلب مُرسل وحفظ سبب الرفض مع الحفاظ على الملاحظة السابقة ضمن عملية تحديث ذرية واحدة.
+    /// </summary>
     public async Task<PurchaseRequestDetailsDto> RejectAsync(
         int id,
         RejectPurchaseRequestDto request,
@@ -392,6 +419,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         return lines;
     }
 
+    /// <summary>
+    /// حساب إجمالي السطر وتقريبه لمنزلتين عشريتين باستخدام MidpointRounding.AwayFromZero.
+    /// </summary>
     private static decimal CalculateLineTotal(decimal quantity, decimal unitPrice)
     {
         return Math.Round(quantity * unitPrice, 2, MidpointRounding.AwayFromZero);
@@ -413,6 +443,9 @@ public sealed class PurchaseRequestService : IPurchaseRequestService
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 
+    /// <summary>
+    /// إلحاق سبب الرفض بالملاحظة السابقة دون مسحها، أو إنشاؤها مباشرة إذا لم توجد ملاحظة سابقة.
+    /// </summary>
     private static string AppendRejectionReason(string? existingNote, string rejectionReason)
     {
         if (string.IsNullOrWhiteSpace(existingNote))

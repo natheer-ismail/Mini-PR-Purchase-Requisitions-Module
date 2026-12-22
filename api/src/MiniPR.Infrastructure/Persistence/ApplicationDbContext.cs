@@ -68,6 +68,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             EF.Functions.Like(pr.RequestedBy, pattern));
     }
 
+    /// <summary>
+    /// تنفيذ تحديث شرطي ذري للحالة (والملاحظة اختيارياً) لمنع تعارضات التزامن، مع فصل الكيان المتتبع محلياً.
+    /// </summary>
     public async Task<bool> TryTransitionStatusAsync(
         int purchaseRequestId,
         PurchaseRequestStatus expectedStatus,

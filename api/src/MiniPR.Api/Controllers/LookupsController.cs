@@ -4,6 +4,9 @@ using MiniPR.Application.Interfaces.Services;
 
 namespace MiniPR.Api.Controllers;
 
+/// <summary>
+/// وحدة التحكم الخاصة بالقوائم المرجعية (الأقسام والأصناف) دون منطق أعمال مباشر.
+/// </summary>
 [ApiController]
 [Route("api/lookups")]
 public sealed class LookupsController : ControllerBase
@@ -15,6 +18,9 @@ public sealed class LookupsController : ControllerBase
         _lookupService = lookupService;
     }
 
+    /// <summary>
+    /// إرجاع قائمة الأقسام المتاحة للاستخدام في النماذج والفلاتر.
+    /// </summary>
     [HttpGet("departments")]
     [ProducesResponseType(typeof(IReadOnlyList<DepartmentLookupDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<DepartmentLookupDto>>> GetDepartments(
@@ -24,6 +30,9 @@ public sealed class LookupsController : ControllerBase
         return Ok(departments);
     }
 
+    /// <summary>
+    /// إرجاع قائمة الأصناف مع دعم البحث النصي الاختياري عبر قاعدة البيانات.
+    /// </summary>
     [HttpGet("items")]
     [ProducesResponseType(typeof(IReadOnlyList<ItemLookupDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<ItemLookupDto>>> GetItems(

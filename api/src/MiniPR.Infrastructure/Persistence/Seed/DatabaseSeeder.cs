@@ -6,7 +6,7 @@ using MiniPR.Domain.Enums;
 namespace MiniPR.Infrastructure.Persistence.Seed;
 
 /// <summary>
-/// Seeds initial lookup records and sample purchase requests in an idempotent manner.
+/// يزرع البيانات الأولية (الأقسام والأصناف وطلبين نموذجيين) بشكل Idempotent دون تكرار عند إعادة التشغيل.
 /// </summary>
 public class DatabaseSeeder
 {

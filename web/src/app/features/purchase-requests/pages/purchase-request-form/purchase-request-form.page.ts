@@ -54,6 +54,9 @@ function roundCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+/**
+ * صفحة إنشاء وتعديل طلب الشراء باستخدام Reactive Forms و FormArray مع معاينة فورية للإجماليات.
+ */
 @Component({
   selector: 'app-purchase-request-form-page',
   standalone: true,
@@ -208,6 +211,9 @@ export class PurchaseRequestFormPage implements OnInit {
     return errorCode ? control.hasError(errorCode) : true;
   }
 
+  /**
+   * إرسال بيانات الطلب فقط (بدون الإجماليات) للخادم الذي يتولى الحساب والاعتماد النهائي.
+   */
   protected onSubmit(): void {
     if (this.saving() || this.nonDraftBlocked()) {
       return;
@@ -336,6 +342,7 @@ export class PurchaseRequestFormPage implements OnInit {
       });
   }
 
+  /** تعبئة النموذج في وضع التعديل ومنع التعديل إذا لم تكن حالة الطلب مسودة. */
   private populateFromDetails(details: PurchaseRequestDetails): void {
     this.editingRequestNo.set(details.requestNo);
 

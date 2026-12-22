@@ -10,6 +10,9 @@ import { StatusBadgeComponent } from '../../../../shared/components/status-badge
 import { PurchaseRequestDetails } from '../../models/purchase-request.models';
 import { PurchaseRequestService } from '../../services/purchase-request.service';
 
+/**
+ * صفحة تفاصيل طلب الشراء وتنفيذ انتقالات دورة الاعتماد (إرسال، اعتماد، رفض، وحذف المسودة).
+ */
 @Component({
   selector: 'app-purchase-request-details-page',
   standalone: true,
@@ -141,6 +144,7 @@ export class PurchaseRequestDetailsPage implements OnInit {
     }
   }
 
+  /** تأكيد رفض الطلب بعد التحقق من إدخال سبب غير فارغ ثم إعادة تحميل أحدث حالة من الخادم. */
   protected confirmReject(): void {
     const pr = this.request();
     if (!pr || pr.status !== 'Submitted' || this.actionInProgress()) {
@@ -224,6 +228,7 @@ export class PurchaseRequestDetailsPage implements OnInit {
       });
   }
 
+  /** معالجة أخطاء انتقالات الحالة؛ عند حدوث تعارض 409 يتم تحديث البيانات بأحدث حالة من الخادم. */
   private handleWorkflowError(err: unknown, id: number): void {
     this.actionInProgress.set(false);
     const apiError = err as ApiErrorState | undefined;

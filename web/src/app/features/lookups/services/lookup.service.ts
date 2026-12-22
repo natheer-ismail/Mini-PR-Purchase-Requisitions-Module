@@ -4,6 +4,9 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { DepartmentLookup, ItemLookup } from '../models/lookup.models';
 
+/**
+ * خدمة جلب القوائم المرجعية للأقسام والأصناف (مع البحث الخادمي في الأصناف).
+ */
 @Injectable({ providedIn: 'root' })
 export class LookupService {
   private readonly http = inject(HttpClient);

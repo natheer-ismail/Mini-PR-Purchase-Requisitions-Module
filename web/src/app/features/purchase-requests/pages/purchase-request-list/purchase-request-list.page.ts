@@ -15,6 +15,9 @@ import {
 } from '../../models/purchase-request.models';
 import { PurchaseRequestService } from '../../services/purchase-request.service';
 
+/**
+ * صفحة قائمة طلبات الشراء: تدير البحث المؤجل (debounce)، التصفية، الترقيم الخادمي، وحذف المسودات.
+ */
 @Component({
   selector: 'app-purchase-request-list-page',
   standalone: true,
@@ -68,6 +71,7 @@ export class PurchaseRequestListPage implements OnInit {
   ngOnInit(): void {
     this.apiErrorService.clear();
 
+    // تأخير طلب البحث 350ms وإعادة الترقيم إلى الصفحة الأولى عند تغيّر النص
     this.searchInput$
       .pipe(
         debounceTime(350),
@@ -86,6 +90,7 @@ export class PurchaseRequestListPage implements OnInit {
 
   protected onSearchChange(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
+    // تأخير طلب البحث 350ms وإعادة الترقيم إلى الصفحة الأولى عند تغيّر النص
     this.searchInput$.next(value);
   }
 
@@ -142,6 +147,7 @@ export class PurchaseRequestListPage implements OnInit {
     this.pendingDeleteItem.set(null);
   }
 
+  /** تنفيذ حذف طلب المسودة بعد تأكيد المستخدم وتحديث القائمة والصفحة الحالية. */
   protected confirmDelete(): void {
     const target = this.pendingDeleteItem();
     if (!target || this.deleting()) {

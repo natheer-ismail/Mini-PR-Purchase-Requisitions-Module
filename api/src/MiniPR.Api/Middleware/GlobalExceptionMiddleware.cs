@@ -5,7 +5,7 @@ using MiniPR.Application.Exceptions;
 namespace MiniPR.Api.Middleware;
 
 /// <summary>
-/// Centralizes exception-to-HTTP ProblemDetails mapping across the API pipeline.
+/// وسيط مركزي لتحويل استثناءات التطبيق إلى استجابات ProblemDetails موحدة (400 / 404 / 409 / 500).
 /// </summary>
 public sealed class GlobalExceptionMiddleware
 {
@@ -100,6 +100,9 @@ public sealed class GlobalExceptionMiddleware
         };
     }
 
+    /// <summary>
+    /// تسجيل الأخطاء غير المتوقعة وإخفاء تفاصيلها الداخلية خارج بيئة التطوير حفاظاً على الأمان.
+    /// </summary>
     private ProblemDetails HandleUnexpectedException(HttpContext context, Exception exception)
     {
         _logger.LogError(exception, "An unhandled exception occurred while processing {Method} {Path}.",

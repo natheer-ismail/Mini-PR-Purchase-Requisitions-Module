@@ -5,6 +5,9 @@ using MiniPR.Application.Interfaces.Services;
 
 namespace MiniPR.Api.Controllers;
 
+/// <summary>
+/// وحدة التحكم الخاصة بعمليات طلبات الشراء ودورة اعتمادها؛ تفوّض كامل منطق الأعمال إلى طبقة الخدمات.
+/// </summary>
 [ApiController]
 [Route("api/purchase-requests")]
 public sealed class PurchaseRequestsController : ControllerBase
@@ -16,6 +19,9 @@ public sealed class PurchaseRequestsController : ControllerBase
         _purchaseRequestService = purchaseRequestService;
     }
 
+    /// <summary>
+    /// جلب قائمة طلبات الشراء مع البحث والتصفية والترقيم من جهة الخادم.
+    /// </summary>
     [HttpGet]
     [ProducesResponseType(typeof(PagedResponse<PurchaseRequestListItemDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -27,6 +33,9 @@ public sealed class PurchaseRequestsController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// جلب التفاصيل الكاملة لطلب شراء محدد مع جميع أسطره.
+    /// </summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(PurchaseRequestDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -38,6 +47,9 @@ public sealed class PurchaseRequestsController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// إنشاء طلب شراء جديد بحالة مسودة مع احتساب الإجماليات من جهة الخادم فقط.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType(typeof(PurchaseRequestDetailsDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -49,6 +61,9 @@ public sealed class PurchaseRequestsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
+    /// <summary>
+    /// تعديل طلب شراء موجود واستبدال أسطره (مسموح للمسودات فقط).
+    /// </summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(PurchaseRequestDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -63,6 +78,9 @@ public sealed class PurchaseRequestsController : ControllerBase
         return Ok(updated);
     }
 
+    /// <summary>
+    /// حذف طلب شراء في حالة مسودة مع حذف أسطره تلقائياً عبر Cascade.
+    /// </summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -75,6 +93,9 @@ public sealed class PurchaseRequestsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// إرسال طلب الشراء للاعتماد (انتقال من Draft إلى Submitted فقط).
+    /// </summary>
     [HttpPost("{id:int}/submit")]
     [ProducesResponseType(typeof(PurchaseRequestDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -87,6 +108,9 @@ public sealed class PurchaseRequestsController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// اعتماد طلب شراء مُرسل (انتقال من Submitted إلى Approved فقط).
+    /// </summary>
     [HttpPost("{id:int}/approve")]
     [ProducesResponseType(typeof(PurchaseRequestDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -99,6 +123,9 @@ public sealed class PurchaseRequestsController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// رفض طلب شراء مُرسل مع تسجيل سبب رفض إلزامي في حقل الملاحظات.
+    /// </summary>
     [HttpPost("{id:int}/reject")]
     [ProducesResponseType(typeof(PurchaseRequestDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
