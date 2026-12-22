@@ -18,6 +18,14 @@ export const PURCHASE_REQUEST_ROUTES: Routes = [
     title: 'إنشاء طلب شراء جديد',
   },
   {
+    path: 'approvals',
+    loadComponent: () =>
+      import('./pages/purchase-request-approvals/purchase-request-approvals.page').then(
+        (m) => m.PurchaseRequestApprovalsPage,
+      ),
+    title: 'اعتماد طلبات الموظفين',
+  },
+  {
     path: ':id',
     loadComponent: () =>
       import('./pages/purchase-request-details/purchase-request-details.page').then(

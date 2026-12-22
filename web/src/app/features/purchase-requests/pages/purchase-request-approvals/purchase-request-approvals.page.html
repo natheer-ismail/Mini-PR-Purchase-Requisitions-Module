@@ -1,0 +1,204 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-header__title">اعتماد طلبات الموظفين</h2>
+    <p class="page-header__subtitle">مراجعة طلبات الشراء المُرسلة من الموظفين واتخاذ قرار الاعتماد أو الرفض</p>
+  </div>
+  <a routerLink="/purchase-requests" class="btn btn--ghost">
+    عرض جميع الطلبات
+  </a>
+</div>
+
+@if (successMessage(); as message) {
+  <div class="alert-banner alert-banner--success" role="status">
+    <span>{{ message }}</span>
+    <button type="button" class="btn btn--ghost btn--sm" (click)="dismissSuccess()">إغلاق</button>
+  </div>
+}
+
+<section class="surface-card filters-card" aria-label="تصفية طلبات الاعتماد">
+  <div class="filters-grid">
+    <div class="form-field">
+      <label for="approval-search" class="form-label">البحث</label>
+      <input
+        id="approval-search"
+        type="search"
+        class="form-control"
+        placeholder="ابحث برقم الطلب أو اسم الموظف..."
+        [value]="searchTerm()"
+        (input)="onSearchChange($event)"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="approval-department" class="form-label">القسم</label>
+      <select
+        id="approval-department"
+        class="form-control"
+        [value]="selectedDepartmentId() ?? ''"
+        (change)="onDepartmentChange($event)"
+      >
+        <option value="">جميع الأقسام</option>
+        @for (dept of departments(); track dept.id) {
+          <option [value]="dept.id">{{ dept.name }} ({{ dept.code }})</option>
+        }
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="surface-card list-card">
+  @if (loading()) {
+    <div class="state-box" role="status">
+      <p class="state-box__title">جارٍ تحميل الطلبات بانتظار الاعتماد...</p>
+    </div>
+  } @else if (loadFailed()) {
+    <div class="state-box">
+      <p class="state-box__title">تعذر تحميل طلبات الاعتماد</p>
+      <button type="button" class="btn btn--outline" (click)="reload()">إعادة المحاولة</button>
+    </div>
+  } @else if (response().items.length === 0) {
+    <div class="state-box">
+      <p class="state-box__title">لا توجد طلبات بانتظار الاعتماد حالياً</p>
+      <p>جميع طلبات الموظفين المُرسلة تمت مراجعتها، أو يمكنك إرسال طلب جديد من قائمة الطلبات.</p>
+      <a routerLink="/purchase-requests" class="btn btn--outline">الذهاب إلى طلبات الشراء</a>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>رقم الطلب</th>
+            <th>القسم</th>
+            <th>مقدم الطلب</th>
+            <th>عدد الأسطر</th>
+            <th>الإجمالي</th>
+            <th>تاريخ الإنشاء</th>
+            <th>الحالة</th>
+            <th>قرار المدير</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of response().items; track item.id) {
+            <tr>
+              <td class="request-no-cell">
+                <a [routerLink]="['/purchase-requests', item.id]" class="request-link">
+                  {{ item.requestNo }}
+                </a>
+              </td>
+              <td>{{ item.departmentName }}</td>
+              <td>{{ item.requestedBy }}</td>
+              <td class="numeric-cell">{{ item.lineCount }}</td>
+              <td class="numeric-cell amount-cell">{{ item.totalAmount | number: '1.2-2' }}</td>
+              <td class="numeric-cell">{{ item.createdAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+              <td>
+                <app-status-badge [status]="item.status" />
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a
+                    [routerLink]="['/purchase-requests', item.id]"
+                    class="btn btn--ghost btn--sm"
+                  >
+                    عرض
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn--success btn--sm"
+                    [disabled]="actionInProgressId() !== null"
+                    (click)="onApprove(item)"
+                  >
+                    {{ actionInProgressId() === item.id ? 'جارٍ...' : 'اعتماد' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--danger btn--sm"
+                    [disabled]="actionInProgressId() !== null"
+                    (click)="openRejectDialog(item)"
+                  >
+                    رفض
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar">
+      <div class="pagination-bar__summary">
+        <span>طلبات بانتظار الاعتماد: <strong>{{ response().totalCount }}</strong></span>
+        <span>•</span>
+        <span>صفحة {{ response().page }} من {{ response().totalPages }}</span>
+      </div>
+
+      <div class="pagination-bar__controls">
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          [disabled]="loading() || response().page <= 1"
+          (click)="goToPage(response().page - 1)"
+        >
+          السابق
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          [disabled]="loading() || response().page >= response().totalPages"
+          (click)="goToPage(response().page + 1)"
+        >
+          التالي
+        </button>
+      </div>
+    </div>
+  }
+</section>
+
+@if (pendingRejectItem(); as item) {
+  <div class="dialog-backdrop" (click)="closeRejectDialog()">
+    <div
+      class="dialog-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="رفض طلب الشراء"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 class="dialog-panel__title">رفض طلب الشراء {{ item.requestNo }}</h3>
+      <p class="dialog-panel__subtitle">يرجى إدخال سبب الرفض (إلزامي). سيتم حفظ السبب في ملاحظات الطلب.</p>
+
+      <div class="form-field">
+        <label for="approval-reject-reason" class="form-label form-label--required">سبب الرفض</label>
+        <textarea
+          id="approval-reject-reason"
+          rows="4"
+          class="form-control"
+          [formControl]="rejectionReasonControl"
+          [class.form-control--invalid]="rejectError() !== null"
+          placeholder="اكتب سبب رفض الطلب..."
+        ></textarea>
+        @if (rejectError(); as err) {
+          <span class="form-error">{{ err }}</span>
+        }
+      </div>
+
+      <div class="dialog-panel__actions">
+        <button
+          type="button"
+          class="btn btn--ghost"
+          [disabled]="actionInProgressId() !== null"
+          (click)="closeRejectDialog()"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
+          class="btn btn--danger"
+          [disabled]="actionInProgressId() !== null"
+          (click)="confirmReject()"
+        >
+          {{ actionInProgressId() !== null ? 'جارٍ الرفض...' : 'تأكيد الرفض' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

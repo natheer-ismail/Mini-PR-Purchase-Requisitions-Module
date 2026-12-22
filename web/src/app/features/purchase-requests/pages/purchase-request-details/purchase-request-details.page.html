@@ -61,7 +61,12 @@
 
 @if (successMessage(); as message) {
   <div class="alert-banner alert-banner--success" role="status">
-    <span>{{ message }}</span>
+    <span>
+      {{ message }}
+      @if (request()?.status === 'Submitted') {
+        — <a routerLink="/purchase-requests/approvals" style="text-decoration: underline; font-weight: 700;">الانتقال إلى شاشة اعتماد طلبات الموظفين</a>
+      }
+    </span>
     <button type="button" class="btn btn--ghost btn--sm" (click)="dismissSuccess()">إغلاق</button>
   </div>
 }
