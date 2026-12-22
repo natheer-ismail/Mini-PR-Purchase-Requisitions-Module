@@ -1,0 +1,218 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-header__title">
+      @if (request(); as pr) {
+        تفاصيل طلب الشراء {{ pr.requestNo }}
+      } @else {
+        تفاصيل طلب الشراء
+      }
+    </h2>
+    <p class="page-header__subtitle">استعراض بيانات الطلب والأسطر وتنفيذ إجراءات دورة الاعتماد</p>
+  </div>
+
+  <div class="header-actions">
+    <a routerLink="/purchase-requests" class="btn btn--ghost">العودة إلى القائمة</a>
+
+    @if (request(); as pr) {
+      @if (pr.status === 'Draft') {
+        <a
+          [routerLink]="['/purchase-requests', pr.id, 'edit']"
+          class="btn btn--outline"
+        >
+          تعديل
+        </a>
+        <button
+          type="button"
+          class="btn btn--danger"
+          [disabled]="actionInProgress()"
+          (click)="openDeleteDialog()"
+        >
+          حذف
+        </button>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="actionInProgress()"
+          (click)="onSubmitForApproval()"
+        >
+          {{ actionInProgress() ? 'جارٍ الإرسال...' : 'إرسال للاعتماد' }}
+        </button>
+      } @else if (pr.status === 'Submitted') {
+        <button
+          type="button"
+          class="btn btn--success"
+          [disabled]="actionInProgress()"
+          (click)="onApprove()"
+        >
+          {{ actionInProgress() ? 'جارٍ الاعتماد...' : 'اعتماد' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn--danger"
+          [disabled]="actionInProgress()"
+          (click)="openRejectDialog()"
+        >
+          رفض
+        </button>
+      }
+    }
+  </div>
+</div>
+
+@if (successMessage(); as message) {
+  <div class="alert-banner alert-banner--success" role="status">
+    <span>{{ message }}</span>
+    <button type="button" class="btn btn--ghost btn--sm" (click)="dismissSuccess()">إغلاق</button>
+  </div>
+}
+
+@if (loading()) {
+  <section class="surface-card state-box" role="status">
+    <p class="state-box__title">جارٍ تحميل تفاصيل طلب الشراء...</p>
+  </section>
+} @else if (notFound()) {
+  <section class="surface-card state-box">
+    <p class="state-box__title">طلب الشراء غير موجود</p>
+    <p>تعذر العثور على طلب الشراء المطلوب أو ربما تم حذفه.</p>
+    <a routerLink="/purchase-requests" class="btn btn--primary">العودة إلى القائمة</a>
+  </section>
+} @else if (loadFailed()) {
+  <section class="surface-card state-box">
+    <p class="state-box__title">تعذر تحميل تفاصيل الطلب</p>
+    <button type="button" class="btn btn--outline" (click)="reload()">إعادة المحاولة</button>
+  </section>
+} @else if (request(); as pr) {
+  <section class="surface-card details-section">
+    <div class="details-section__header">
+      <h3 class="details-section__title">معلومات الطلب</h3>
+      <app-status-badge [status]="pr.status" />
+    </div>
+
+    <dl class="meta-grid">
+      <div class="meta-item">
+        <dt>رقم الطلب</dt>
+        <dd class="meta-item__strong">{{ pr.requestNo }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>القسم</dt>
+        <dd>{{ pr.departmentName }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>مقدم الطلب</dt>
+        <dd>{{ pr.requestedBy }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>تاريخ الإنشاء</dt>
+        <dd class="numeric-cell">{{ pr.createdAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
+      </div>
+    </dl>
+
+    @if (pr.note) {
+      <div class="note-box">
+        <span class="note-box__label">الملاحظات:</span>
+        <p class="note-box__content">{{ pr.note }}</p>
+      </div>
+    }
+  </section>
+
+  <section class="surface-card details-section lines-card">
+    <div class="lines-card__header">
+      <h3 class="details-section__title">أسطر الطلب ({{ pr.lines.length }})</h3>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>كود الصنف</th>
+            <th>اسم الصنف</th>
+            <th>الوحدة</th>
+            <th>الكمية</th>
+            <th>سعر الوحدة</th>
+            <th>إجمالي السطر</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of pr.lines; track line.id; let i = $index) {
+            <tr>
+              <td class="numeric-cell">{{ i + 1 }}</td>
+              <td class="numeric-cell">{{ line.itemCode }}</td>
+              <td>{{ line.itemName }}</td>
+              <td>{{ line.unit }}</td>
+              <td class="numeric-cell">{{ line.quantity | number: '1.2-2' }}</td>
+              <td class="numeric-cell">{{ line.unitPrice | number: '1.2-2' }}</td>
+              <td class="numeric-cell line-total">{{ line.lineTotal | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="total-bar">
+      <span class="total-bar__label">الإجمالي الكلي للطلب:</span>
+      <strong class="total-bar__value">{{ pr.totalAmount | number: '1.2-2' }}</strong>
+    </div>
+  </section>
+}
+
+<app-confirm-dialog
+  [open]="deleteDialogOpen()"
+  title="تأكيد حذف طلب الشراء"
+  [message]="deleteMessage()"
+  confirmLabel="نعم، احذف الطلب"
+  cancelLabel="إلغاء"
+  variant="danger"
+  [busy]="actionInProgress()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="closeDeleteDialog()"
+/>
+
+@if (rejectDialogOpen()) {
+  <div class="dialog-backdrop" (click)="closeRejectDialog()">
+    <div
+      class="dialog-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="رفض طلب الشراء"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 class="dialog-panel__title">رفض طلب الشراء</h3>
+      <p class="dialog-panel__subtitle">يرجى إدخال سبب الرفض (إلزامي). سيتم حفظ السبب في ملاحظات الطلب.</p>
+
+      <div class="form-field">
+        <label for="rejection-reason" class="form-label form-label--required">سبب الرفض</label>
+        <textarea
+          id="rejection-reason"
+          rows="4"
+          class="form-control"
+          [formControl]="rejectionReasonControl"
+          [class.form-control--invalid]="rejectError() !== null"
+          placeholder="اكتب سبب رفض طلب الشراء..."
+        ></textarea>
+        @if (rejectError(); as err) {
+          <span class="form-error">{{ err }}</span>
+        }
+      </div>
+
+      <div class="dialog-panel__actions">
+        <button
+          type="button"
+          class="btn btn--ghost"
+          [disabled]="actionInProgress()"
+          (click)="closeRejectDialog()"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
+          class="btn btn--danger"
+          [disabled]="actionInProgress()"
+          (click)="confirmReject()"
+        >
+          {{ actionInProgress() ? 'جارٍ الرفض...' : 'تأكيد الرفض' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

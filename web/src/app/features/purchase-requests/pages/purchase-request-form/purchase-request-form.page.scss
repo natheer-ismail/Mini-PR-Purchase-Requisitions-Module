@@ -1,0 +1,130 @@
+.form-section {
+  margin-bottom: var(--space-5);
+}
+
+.form-section__title {
+  margin: 0 0 var(--space-4);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.header-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.note-field {
+  max-width: 100%;
+}
+
+.lines-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.lines-header .form-section__title {
+  margin-bottom: var(--space-1);
+}
+
+.lines-header__hint {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.lines-header__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.item-search-input {
+  width: 260px;
+}
+
+.search-status {
+  margin: 0 0 var(--space-3);
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.lines-table .col-index {
+  width: 48px;
+}
+
+.lines-table .col-item {
+  min-width: 240px;
+}
+
+.lines-table .col-qty,
+.lines-table .col-price {
+  width: 140px;
+}
+
+.lines-table .col-total {
+  width: 150px;
+}
+
+.lines-table .col-action {
+  width: 80px;
+}
+
+.numeric-input {
+  text-align: left;
+  direction: ltr;
+}
+
+.line-total-cell {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.summary-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.summary-footer__label {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+.summary-footer__amount {
+  font-size: 1.25rem;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.validation-list {
+  margin: var(--space-2) 0 0;
+  padding-right: var(--space-5);
+}
+
+@media (max-width: 768px) {
+  .header-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .item-search-input {
+    width: 100%;
+  }
+}

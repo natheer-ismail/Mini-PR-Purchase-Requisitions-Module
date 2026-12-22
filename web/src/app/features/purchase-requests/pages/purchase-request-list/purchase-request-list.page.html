@@ -1,0 +1,222 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-header__title">قائمة طلبات الشراء</h2>
+    <p class="page-header__subtitle">استعراض ومتابعة طلبات الشراء حسب القسم والحالة</p>
+  </div>
+  <a routerLink="/purchase-requests/new" class="btn btn--primary">
+    + طلب شراء جديد
+  </a>
+</div>
+
+@if (successMessage(); as message) {
+  <div class="alert-banner alert-banner--success" role="status">
+    <span>{{ message }}</span>
+    <button type="button" class="btn btn--ghost btn--sm" (click)="dismissSuccess()">إغلاق</button>
+  </div>
+}
+
+<section class="surface-card filters-card" aria-label="تصفية طلبات الشراء">
+  <div class="filters-grid">
+    <div class="form-field">
+      <label for="pr-search" class="form-label">البحث</label>
+      <input
+        id="pr-search"
+        type="search"
+        class="form-control"
+        placeholder="ابحث برقم الطلب أو اسم مقدم الطلب..."
+        [value]="searchTerm()"
+        (input)="onSearchChange($event)"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="pr-status" class="form-label">الحالة</label>
+      <select
+        id="pr-status"
+        class="form-control"
+        [value]="selectedStatus()"
+        (change)="onStatusChange($event)"
+      >
+        <option value="">الكل</option>
+        <option value="Draft">مسودة</option>
+        <option value="Submitted">مُرسل للاعتماد</option>
+        <option value="Approved">معتمد</option>
+        <option value="Rejected">مرفوض</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="pr-department" class="form-label">القسم</label>
+      <select
+        id="pr-department"
+        class="form-control"
+        [value]="selectedDepartmentId() ?? ''"
+        (change)="onDepartmentChange($event)"
+      >
+        <option value="">جميع الأقسام</option>
+        @for (dept of departments(); track dept.id) {
+          <option [value]="dept.id">{{ dept.name }} ({{ dept.code }})</option>
+        }
+      </select>
+    </div>
+
+    @if (hasActiveFilters()) {
+      <div class="filters-grid__reset">
+        <button
+          type="button"
+          class="btn btn--ghost"
+          [disabled]="loading()"
+          (click)="resetFilters()"
+        >
+          إعادة تعيين
+        </button>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="surface-card list-card">
+  @if (loading()) {
+    <div class="state-box" role="status">
+      <p class="state-box__title">جارٍ تحميل طلبات الشراء...</p>
+    </div>
+  } @else if (loadFailed()) {
+    <div class="state-box">
+      <p class="state-box__title">تعذر تحميل طلبات الشراء</p>
+      <p>يرجى التحقق من الاتصال بالخادم والمحاولة مرة أخرى.</p>
+      <button type="button" class="btn btn--outline" (click)="reload()">إعادة المحاولة</button>
+    </div>
+  } @else if (response().items.length === 0) {
+    <div class="state-box">
+      @if (hasActiveFilters()) {
+        <p class="state-box__title">لا توجد نتائج مطابقة للبحث أو الفلاتر الحالية</p>
+        <p>جرّب تعديل كلمات البحث أو مسح الفلاتر.</p>
+        <button type="button" class="btn btn--outline" (click)="resetFilters()">
+          مسح الفلاتر
+        </button>
+      } @else {
+        <p class="state-box__title">لا توجد طلبات شراء حالياً</p>
+        <p>ابدأ بإنشاء أول طلب شراء جديد.</p>
+        <a routerLink="/purchase-requests/new" class="btn btn--primary">
+          + إنشاء طلب شراء
+        </a>
+      }
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>رقم الطلب</th>
+            <th>القسم</th>
+            <th>مقدم الطلب</th>
+            <th>عدد الأسطر</th>
+            <th>الإجمالي</th>
+            <th>تاريخ الإنشاء</th>
+            <th>الحالة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of response().items; track item.id) {
+            <tr>
+              <td class="request-no-cell">
+                <a [routerLink]="['/purchase-requests', item.id]" class="request-link">
+                  {{ item.requestNo }}
+                </a>
+              </td>
+              <td>{{ item.departmentName }}</td>
+              <td>{{ item.requestedBy }}</td>
+              <td class="numeric-cell">{{ item.lineCount }}</td>
+              <td class="numeric-cell amount-cell">{{ item.totalAmount | number: '1.2-2' }}</td>
+              <td class="numeric-cell">{{ item.createdAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+              <td>
+                <app-status-badge [status]="item.status" />
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a
+                    [routerLink]="['/purchase-requests', item.id]"
+                    class="btn btn--ghost btn--sm"
+                  >
+                    عرض
+                  </a>
+
+                  @if (item.status === 'Draft') {
+                    <a
+                      [routerLink]="['/purchase-requests', item.id, 'edit']"
+                      class="btn btn--outline btn--sm"
+                    >
+                      تعديل
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn--danger btn--sm"
+                      [disabled]="deleting()"
+                      (click)="requestDelete(item)"
+                    >
+                      حذف
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar">
+      <div class="pagination-bar__summary">
+        <span>إجمالي الطلبات: <strong>{{ response().totalCount }}</strong></span>
+        <span>•</span>
+        <span>صفحة {{ response().page }} من {{ response().totalPages }}</span>
+      </div>
+
+      <div class="pagination-bar__controls">
+        <label class="pagination-bar__size">
+          <span>عرض</span>
+          <select
+            class="form-control pagination-bar__select"
+            [value]="pageSize()"
+            [disabled]="loading()"
+            (change)="onPageSizeChange($event)"
+          >
+            <option [value]="10">10</option>
+            <option [value]="20">20</option>
+            <option [value]="50">50</option>
+          </select>
+        </label>
+
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          [disabled]="loading() || response().page <= 1"
+          (click)="goToPage(response().page - 1)"
+        >
+          السابق
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          [disabled]="loading() || response().page >= response().totalPages"
+          (click)="goToPage(response().page + 1)"
+        >
+          التالي
+        </button>
+      </div>
+    </div>
+  }
+</section>
+
+<app-confirm-dialog
+  [open]="pendingDeleteItem() !== null"
+  title="تأكيد حذف طلب الشراء"
+  [message]="deleteDialogMessage()"
+  confirmLabel="نعم، احذف الطلب"
+  cancelLabel="إلغاء"
+  variant="danger"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>

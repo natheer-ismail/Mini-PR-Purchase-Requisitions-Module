@@ -1,0 +1,57 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+**/out/
+**/publish/
+*.dll
+*.exe
+*.pdb
+
+# Visual Studio & IDE files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+*.swp
+*~
+
+# Test results & coverage
+**/TestResults/
+coverage/
+*.trx
+*.coverage
+
+# Node.js / npm
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Angular build artifacts & cache
+web/dist/
+web/.angular/
+web/tmp/
+web/out-tsc/
+web/bazel-out/
+
+# Environment-specific secrets & local configuration
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/appsettings.*.local.json
+**/*.secret.json
+secrets.json
+*.pfx
+*.pem
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini

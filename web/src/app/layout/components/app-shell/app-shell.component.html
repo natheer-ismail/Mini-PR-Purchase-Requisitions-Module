@@ -1,0 +1,167 @@
+<div class="shell" [class.shell--sidebar-open]="sidebarOpen()">
+  @if (sidebarOpen()) {
+    <div class="shell__backdrop" (click)="closeSidebar()"></div>
+  }
+
+  <aside class="shell__sidebar" aria-label="القائمة الجانبية">
+    <div class="shell__brand">
+      <div class="shell__brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+          <rect x="9" y="3" width="6" height="4" rx="1" />
+          <path d="M9 12h6" />
+          <path d="M9 16h4" />
+        </svg>
+      </div>
+      <div class="shell__brand-text">
+        <span class="shell__brand-title">نظام المشتريات</span>
+        <span class="shell__brand-subtitle">Mini PR • ERP</span>
+      </div>
+    </div>
+
+    <div class="shell__nav-section-label">القائمة الرئيسية</div>
+
+    <nav class="shell__nav">
+      <a
+        routerLink="/purchase-requests"
+        routerLinkActive="shell__nav-link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="shell__nav-link"
+        (click)="closeSidebar()"
+      >
+        <svg class="shell__nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+        <span>طلبات الشراء</span>
+      </a>
+
+      <a
+        routerLink="/purchase-requests/new"
+        routerLinkActive="shell__nav-link--active"
+        class="shell__nav-link"
+        (click)="closeSidebar()"
+      >
+        <svg class="shell__nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </svg>
+        <span>طلب شراء جديد</span>
+      </a>
+    </nav>
+
+    <div class="shell__sidebar-footer">
+      <div class="shell__module-pill">
+        <span class="shell__module-dot"></span>
+        <span>وحدة طلبات الشراء v1.0</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="shell__workspace">
+    <header class="shell__header">
+      <div class="shell__header-start">
+        <button
+          type="button"
+          class="shell__menu-button"
+          aria-label="فتح أو إغلاق القائمة"
+          (click)="toggleSidebar()"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <div class="shell__header-title">
+          <h1>طلبات الشراء</h1>
+          <span class="shell__header-badge">إدارة المشتريات</span>
+        </div>
+      </div>
+
+      <div class="shell__header-actions">
+        <!-- Mock Language Switcher (AR / EN) -->
+        <div class="lang-switch" role="group" aria-label="تبديل اللغة">
+          <button
+            type="button"
+            class="lang-switch__btn"
+            [class.lang-switch__btn--active]="language() === 'ar'"
+            (click)="setLanguage('ar')"
+          >
+            عربي
+          </button>
+          <button
+            type="button"
+            class="lang-switch__btn"
+            [class.lang-switch__btn--active]="language() === 'en'"
+            (click)="setLanguage('en')"
+          >
+            EN
+          </button>
+        </div>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="isDark() ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'"
+          [attr.title]="isDark() ? 'الوضع النهاري' : 'الوضع الليلي'"
+          (click)="toggleTheme()"
+        >
+          @if (isDark()) {
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          } @else {
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          }
+        </button>
+
+        <span class="shell__divider" aria-hidden="true"></span>
+
+        <!-- Mock User Profile with Avatar -->
+        <div class="user-chip" title="حساب المستخدم (عرض تجريبي)">
+          <div class="user-chip__avatar" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="20" r="20" fill="url(#avatarGrad)" />
+              <circle cx="20" cy="15.5" r="6" fill="#E2E8F0" />
+              <path d="M9.5 33.5C11.2 27.6 15.2 24.5 20 24.5C24.8 24.5 28.8 27.6 30.5 33.5" fill="#E2E8F0" />
+              <defs>
+                <linearGradient id="avatarGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#1E4B85" />
+                  <stop offset="1" stop-color="#2563EB" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="user-chip__online"></span>
+          </div>
+          <div class="user-chip__info">
+            <span class="user-chip__name">{{ mockUser.name }}</span>
+            <span class="user-chip__role">{{ mockUser.role }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell__content">
+      <div class="shell__container">
+        <app-error-banner />
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>
