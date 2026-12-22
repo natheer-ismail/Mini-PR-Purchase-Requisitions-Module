@@ -71,6 +71,12 @@ export class PurchaseRequestListPage implements OnInit {
   ngOnInit(): void {
     this.apiErrorService.clear();
 
+    // عرض رسالة النجاح القادمة من شاشة التفاصيل بعد إرسال طلب للاعتماد
+    const navState = globalThis.history?.state as { successMessage?: string } | undefined;
+    if (navState?.successMessage) {
+      this.successMessage.set(navState.successMessage);
+    }
+
     // تأخير طلب البحث 350ms وإعادة الترقيم إلى الصفحة الأولى عند تغيّر النص
     this.searchInput$
       .pipe(

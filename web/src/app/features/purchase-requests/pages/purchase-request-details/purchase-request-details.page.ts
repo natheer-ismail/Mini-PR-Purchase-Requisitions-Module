@@ -96,8 +96,11 @@ export class PurchaseRequestDetailsPage implements OnInit {
       .subscribe({
         next: () => {
           this.actionInProgress.set(false);
-          this.successMessage.set('تم إرسال طلب الشراء للاعتماد بنجاح.');
-          this.loadDetails(pr.id);
+          void this.router.navigate(['/purchase-requests'], {
+            state: {
+              successMessage: `تم إرسال طلب الشراء رقم ${pr.requestNo} للاعتماد بنجاح.`,
+            },
+          });
         },
         error: (err: unknown) => this.handleWorkflowError(err, pr.id),
       });
